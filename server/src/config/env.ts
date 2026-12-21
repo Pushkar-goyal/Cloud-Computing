@@ -13,5 +13,8 @@ export const env = {
   MONGODB_URI: (process.env.MONGODB_URI ?? '').trim(),
   STORAGE_MODE: (process.env.STORAGE_MODE ?? 'auto').toLowerCase() as 'auto' | 'mongo' | 'json',
   JSON_DB_PATH:
-    process.env.JSON_DB_PATH ?? path.resolve(__dirname, '../../data/cloudwise-db.json'),
+    process.env.JSON_DB_PATH ??
+    (process.env.VERCEL
+      ? path.resolve('/tmp', 'cloudwise-db.json')
+      : path.resolve(__dirname, '../../data/cloudwise-db.json')),
 };

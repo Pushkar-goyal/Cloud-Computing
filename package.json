@@ -2,6 +2,7 @@
   "name": "cloudwise-monorepo",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "CLOUDWISE — Cloud Service Model and Cost Advisor (Academic Simulation Monorepo)",
   "scripts": {
     "dev:server": "npm --prefix server run dev",
@@ -10,7 +11,14 @@
     "build:client": "npm --prefix client run build",
     "build": "npm run build:server && npm run build:client",
     "test": "npm --prefix server test",
-    "install:all": "npm --prefix server install && npm --prefix client install"
+    "install:all": "npm --prefix server install --include=dev && npm --prefix client install --include=dev"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5",
+    "zod": "^3.24.1"
   },
   "engines": {
     "node": ">=20.0.0"

@@ -24,6 +24,14 @@ export function createApp(repo: CloudWiseRepository): Express {
           callback(null, true);
           return;
         }
+        // Allow Vercel deployment and preview URLs smoothly
+        if (
+          (process.env.VERCEL_URL && origin === `https://${process.env.VERCEL_URL}`) ||
+          /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
+        ) {
+          callback(null, true);
+          return;
+        }
         // Allow localhost dev ports smoothly
         if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
           callback(null, true);

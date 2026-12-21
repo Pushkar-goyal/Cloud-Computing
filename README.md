@@ -74,7 +74,18 @@ curl http://localhost:4000/api/health
 
 ## 5. Free-Tier Deployment Guide
 
-### Backend on Render (`render.yaml` included)
+### Option A — Single-URL All-in-One on Vercel (`vercel.json` + `api/index.js`)
+Deploys **both** the React frontend and Express backend on one Vercel URL (no separate Render service required):
+1. Push this repo to GitHub.
+2. On [Vercel](https://vercel.com), click **Add New → Project** and import your repo.
+3. Keep **Root Directory** as the repo root (`.`) — Vercel automatically detects `vercel.json`.
+4. Leave `VITE_API_BASE_URL` unset (frontend uses same-origin `/api` automatically).
+5. Optional: add `MONGODB_URI` (MongoDB Atlas Free M0) for persistent storage across cold starts; without it, `/tmp/cloudwise-db.json` is used (ephemeral).
+6. After deploy, verify:
+   - Frontend: `https://<your-app>.vercel.app`
+   - Health: `https://<your-app>.vercel.app/health` and `https://<your-app>.vercel.app/api/health`
+
+### Option B — Backend on Render (`render.yaml`) + Frontend on Vercel (`client/vercel.json`)
 1. Push this repo to a public GitHub repository.
 2. On Render, create a new **Web Service** pointing to the repo with **Root Directory:** `server`.
 3. Build command: `npm install && npm run build`
