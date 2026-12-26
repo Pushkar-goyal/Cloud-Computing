@@ -16,11 +16,16 @@
 - **ABES Cloud Rate Card Editor (`/rate-card`)** — Inspect, edit, or reset unit rates (`₹`) — use this to apply your roll-number **personal variant** values from the problem statement document.
 - **Comparison Matrix (`/matrix`)** — Visual side-by-side tables and charts comparing service and deployment models.
 - **History & Reports (`/reports`)** — Combined advisory report with JSON export and print-to-PDF support.
-- **Health Checks** — Both `GET /health` and `GET /api/health` return `{ status: "ok", storageBackend, academicSimulation: true, timestamp }`.
+- **Evaluator Login Page (`/login`)** — Dedicated marking portal with HMAC-SHA256 bearer token auth, `scrypt` password hashing, student demo registration, and one-click evaluator test login (`evaluator@abes.ac.in` / `CloudWise@2026`).
+- **Health Checks** — Both `GET /health` and `GET /api/health` return `{ status: "ok", roll_no, problem, commit, storageBackend, academicSimulation: true, timestamp }`.
 
 ---
 
 ## 2. Architecture Diagram
+
+![CloudWise Architecture Diagram](docs/architecture-diagram.png)
+
+- Downloadable files: [PNG](docs/architecture-diagram.png) · [PDF](docs/architecture-diagram.pdf)
 
 ```mermaid
 flowchart LR
@@ -110,7 +115,10 @@ Deploys **both** the React frontend and Express backend on one Vercel URL (no se
 ## 6. Personal Variant & Evaluator Info
 
 - **Personal Variant:** Open the **Rate Card** page (`/rate-card`) or edit `DEFAULT_ABES_RATE_CARD_VALUES` in [rateCardService.ts](server/src/services/rateCardService.ts) to match the exact values from your roll number's last two digits in the official problem statement PDF.
-- **Test Login:** No authentication wall is required (open academic simulation dashboard with no private user data).
+- **Test Login for Evaluators:** Dedicated marking-only account (never a personal password):
+  - **Email:** `evaluator@abes.ac.in`
+  - **Password:** `CloudWise@2026`
+  - Override via `EVALUATOR_EMAIL`, `EVALUATOR_PASSWORD`, `AUTH_SECRET`, and `ROLL_NO` environment variables on Vercel / Render.
 - **AI Tools Declaration Template:** Update this line truthfully before submission, e.g. *"Used AI coding assistant to scaffold the React/Vite frontend, charts, and documentation; reviewed, verified, and customized the rate card and API integration."*
 
 ---

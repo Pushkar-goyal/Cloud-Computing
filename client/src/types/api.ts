@@ -352,7 +352,24 @@ export interface ComparisonMatrixResponse {
 export interface HealthResponse {
   status: string;
   service: string;
+  roll_no: string;
+  problem: string;
+  commit: string;
   academicSimulation: boolean;
   storageBackend: 'mongodb' | 'local_json';
   timestamp: string;
+}
+
+export type UserRole = 'evaluator' | 'student';
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Calculator,
@@ -8,11 +8,14 @@ import {
   Grid2x2,
   Layers,
   LayoutDashboard,
+  LogOut,
   Menu,
   ShieldCheck,
   Tags,
+  UserCheck,
   X,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { cn } from '../lib/format';
 import type { HealthResponse } from '../types/api';
@@ -33,6 +36,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  async function handleSignOut() {
+    await logout();
+    navigate('/login', { replace: true });
+  }
 
   useEffect(() => {
     setSidebarOpen(false);
@@ -125,7 +135,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
 
-        <div className="border-t border-slate-200 p-4">
+        <div className="space-y-2.5 border-t border-slate-200 p-4">
+          {user && (
+            <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+                    <UserCheck className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
+                    <span className="truncate">{user.name}</span>
+                  </div>
+                  <div className="mt-0.5 truncate text-[11px] text-slate-500">{user.email}</div>
+                </div>
+                <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-700">
+                  {user.role}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign Out
+              </button>
+            </div>
+          )}
+
           <div className="rounded-xl bg-slate-50 p-3 text-xs">
             <div className="flex items-center gap-2 font-semibold text-slate-700">
               <span
@@ -137,9 +172,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
               {health ? 'API Online' : healthError ? 'API Unreachable' : 'Checking API...'}
             </div>
             {health && (
-              <p className="mt-1 text-[11px] text-slate-500">
-                Storage: <span className="font-semibold text-slate-700">{health.storageBackend}</span>
-              </p>
+              <div className="mt-1 space-y-0.5 text-[11px] text-slate-500">
+                <p>
+                  Storage: <span className="font-semibold text-slate-700">{health.storageBackend}</span>
+                </p>
+                <p>
+                  Commit: <span className="font-mono font-semibold text-slate-700">{health.commit}</span>
+                </p>
+              </div>
             )}
             <p className="mt-2 border-t border-slate-200 pt-2 text-[11px] leading-snug text-slate-500">
               Zero-cost academic simulation using fictional ABES Cloud rates.

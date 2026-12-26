@@ -4,8 +4,9 @@ import { env } from './config/env.js';
 import type { CloudWiseRepository } from './db/repository.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createAdvisorRoutes } from './routes/advisorRoutes.js';
+import { createAuthRoutes } from './routes/authRoutes.js';
 import { createCostRoutes } from './routes/costRoutes.js';
-import { createHealthRoutes } from './routes/healthRoutes.js';
+import { buildHealthPayload, createHealthRoutes } from './routes/healthRoutes.js';
 import { createRateCardRoutes } from './routes/rateCardRoutes.js';
 import { createReportRoutes } from './routes/reportRoutes.js';
 import { createSimulationRoutes } from './routes/simulationRoutes.js';
@@ -53,6 +54,9 @@ export function createApp(repo: CloudWiseRepository): Express {
       docs: '/api/health',
       endpoints: [
         '/api/health',
+        '/api/auth/login',
+        '/api/auth/register',
+        '/api/auth/me',
         '/api/dashboard',
         '/api/rate-cards',
         '/api/advisors/service-model',
@@ -71,16 +75,11 @@ export function createApp(repo: CloudWiseRepository): Express {
   });
 
   app.get('/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      service: 'cloudwise-api',
-      academicSimulation: true,
-      storageBackend: repo.backendName,
-      timestamp: new Date().toISOString(),
-    });
+    res.json(buildHealthPayload(repo));
   });
 
   app.use('/api', createHealthRoutes(repo));
+  app.use('/api/auth', createAuthRoutes());
   app.use('/api/rate-cards', createRateCardRoutes(repo));
   app.use('/api/advisors', createAdvisorRoutes(repo));
   app.use('/api/costs', createCostRoutes(repo));

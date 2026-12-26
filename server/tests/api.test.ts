@@ -35,12 +35,34 @@ describe('CloudWise REST API Integration Tests', () => {
     await fs.rm(tempDir, { recursive: true, force: true });
   });
 
-  it('GET /api/health returns ok and storage backend', async () => {
+  it('GET /api/health returns ok, roll_no, problem, commit, and storage backend', async () => {
     const res = await fetch(`${baseUrl}/health`);
     assert.equal(res.status, 200);
-    const body = (await res.json()) as { status: string; storageBackend: string };
+    const body = (await res.json()) as {
+      status: string;
+      roll_no: string;
+      problem: string;
+      commit: string;
+      storageBackend: string;
+    };
     assert.equal(body.status, 'ok');
+    assert.equal(body.roll_no, process.env.ROLL_NO ?? '2500320100879');
+    assert.ok(typeof body.problem === 'string' && body.problem.includes('CloudWise'));
+    assert.ok(typeof body.commit === 'string' && body.commit.length > 0);
     assert.equal(body.storageBackend, 'local_json');
+
+    const rootHealthRes = await fetch(`${baseUrl.replace(/\/api$/, '')}/health`);
+    assert.equal(rootHealthRes.status, 200);
+    const rootBody = (await rootHealthRes.json()) as {
+      status: string;
+      roll_no: string;
+      problem: string;
+      commit: string;
+    };
+    assert.equal(rootBody.status, 'ok');
+    assert.equal(rootBody.roll_no, body.roll_no);
+    assert.equal(rootBody.problem, body.problem);
+    assert.equal(rootBody.commit, body.commit);
   });
 
   it('rejects invalid cost calculation payloads with Zod 400 error', async () => {
@@ -200,5 +222,58 @@ describe('CloudWise REST API Integration Tests', () => {
       }),
     });
     assert.equal(res.status, 400);
+  });
+
+  it('supports evaluator login, /auth/me verification, invalid login 401, and student registration', async () => {
+    // Missing token -> 401
+    const unauthRes = await fetch(`${baseUrl}/auth/me`);
+    assert.equal(unauthRes.status, 401);
+
+    // Wrong password -> 401
+    const badLoginRes = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'evaluator@abes.ac.in', password: 'WrongPassword' }),
+    });
+    assert.equal(badLoginRes.status, 401);
+
+    // Valid evaluator login -> 200 + token
+    const loginRes = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'evaluator@abes.ac.in', password: 'CloudWise@2026' }),
+    });
+    assert.equal(loginRes.status, 200);
+    const loginBody = (await loginRes.json()) as {
+      token: string;
+      user: { email: string; role: string };
+    };
+    assert.ok(loginBody.token.length > 20);
+    assert.equal(loginBody.user.email, 'evaluator@abes.ac.in');
+    assert.equal(loginBody.user.role, 'evaluator');
+
+    // /auth/me with Bearer token -> 200
+    const meRes = await fetch(`${baseUrl}/auth/me`, {
+      headers: { Authorization: `Bearer ${loginBody.token}` },
+    });
+    assert.equal(meRes.status, 200);
+    const meBody = (await meRes.json()) as { user: { email: string; role: string } };
+    assert.equal(meBody.user.email, 'evaluator@abes.ac.in');
+    assert.equal(meBody.user.role, 'evaluator');
+
+    // Register student demo account -> 201
+    const regRes = await fetch(`${baseUrl}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Demo Student',
+        email: 'demo.student@abes.ac.in',
+        password: 'StudentLogin123',
+      }),
+    });
+    assert.equal(regRes.status, 201);
+    const regBody = (await regRes.json()) as { user: { role: string }; token: string };
+    assert.equal(regBody.user.role, 'student');
+    assert.ok(regBody.token.length > 20);
   });
 });
